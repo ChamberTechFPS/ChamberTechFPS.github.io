@@ -4,7 +4,8 @@
     {% render 'meta-tags' %}
     <meta name="theme-color" content="#111115">
     <link rel="icon" type="image/png" href="{{ 'ct-mark.png' | asset_url }}">
-    {{ 'InterVariable.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {%- comment -%} Must match the URL in ct.css, which has no ?v=, or the font downloads twice. {%- endcomment -%}
+    <link rel="preload" href="{{ 'InterVariable.woff2' | asset_url | split: '?' | first }}" as="font" type="font/woff2" crossorigin>
     {{ 'ct.css' | asset_url | stylesheet_tag }}
     {{ content_for_header }}
   </head>
