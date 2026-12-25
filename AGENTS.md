@@ -23,5 +23,21 @@ chambertech.net: one static page. One person sells two remote PC-tuning services
 - Preview: `python3 -m http.server 8767` and open http://127.0.0.1:8767
 - Never push, deploy or change DNS without the owner's go-ahead.
 
+## Font
+`assets/InterVariable.woff2` is Inter cut to Latin (Google's `latin` range), with both axes kept. The theme carries an identical copy. Characters outside the range (Polish, Cyrillic) fall back to Segoe UI or the system font. Keep `preserveNameIds`: the font's own name records are the only copy of its OFL licence here. Do not limit the axes: that changes how the text looks.
+
+To rebuild from the full font in git history, with other characters if needed, run this in Bash from the repo root:
+
+```sh
+T=$(mktemp -d) && npm i --prefix "$T" subset-font@2.10.0 && git show db7efe4:assets/InterVariable.woff2 > "$T/full.woff2" && NODE_PATH="$T/node_modules" node -e '
+const fs = require("fs"), subset = require("subset-font");
+const range = "20-7E A0-FF 131 152-153 2BB-2BC 2C6 2DA 2DC 304 308 329 2000-206F 20AC 2122 2190-2193 2212 2215 FEFF FFFD";
+let text = "";
+for (const r of range.split(" ")) { const [a, b = a] = r.split("-").map(x => parseInt(x, 16)); for (let c = a; c <= b; c++) text += String.fromCodePoint(c); }
+subset(fs.readFileSync(process.argv[1]), text, { targetFormat: "woff2", preserveNameIds: [0,1,2,3,4,5,6,7,8,9,11,12,13,14,25] })
+  .then(f => ["assets", "shopify-theme/assets"].forEach(d => fs.writeFileSync(d + "/InterVariable.woff2", f)));
+' "$T/full.woff2"
+```
+
 ## Domain
 The Shopify store's primary domain must not be chambertech.net once the static site is live there, or Shopify will redirect checkout links to the static site. Set `shop.chambertech.net` as the store's primary domain first, then point chambertech.net at the static host.
